@@ -34,6 +34,38 @@ async function unlock(saved){
  navigator.serviceWorker.addEventListener('message',e=>{
  if(e.data==='portfolio-key'&&e.source===navigator.serviceWorker.controller&&e.ports[0])e.ports[0].postMessage({key,version:config.version})
  })
+ // Recover an image directly in this unlocked page if WebKit loses its worker client.
+ const recovering=new WeakSet()
+ document.addEventListener('error',async event=>{
+  const img=event.target
+  if(!(img instanceof HTMLImageElement)||recovering.has(img))return
+  const src=img.currentSrc||img.src
+  if(!src.startsWith(scope+'assets/'))return
+  const path=src.slice(scope.length).split(/[?#]/)[0]
+  const type=({png:'png',jpg:'jpeg',jpeg:'jpeg',webp:'webp',gif:'gif',svg:'svg+xml'})[path.split('.').pop()]
+  if(!type)return
+  recovering.add(img)
+  try{
+   const aad=enc.encode(path)
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',aad)),b=>b.toString(16).padStart(2,'0')).join('')
+   for(const delay of [0,800,2500]){
+    if(delay)await new Promise(done=>setTimeout(done,delay))
+    if(!img.isConnected||img.naturalWidth)return
+    try{
+     const response=await fetch(scope+'vault/'+config.version+'-'+hash+'.bin',{cache:delay?'reload':'default'})
+     if(!response.ok)continue
+     const bytes=new Uint8Array(await response.arrayBuffer())
+     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:aad},key,bytes.subarray(12))
+     if(!img.isConnected||img.naturalWidth||(img.currentSrc||img.src)!==src)return
+     const url=URL.createObjectURL(new Blob([plain],{type:'image/'+type}))
+     img.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true})
+     img.removeAttribute('srcset')
+     img.src=url
+     return
+    }catch{}
+   }
+  }finally{recovering.delete(img)}
+ },true)
  document.write(html)
  document.close()
  try{window.ndMetrics?.(true,!saved)}catch{}

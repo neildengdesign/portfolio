@@ -7,14 +7,22 @@ self.addEventListener('fetch',event=>{
  if(!url.startsWith(root)||event.request.mode==='navigate')return
  const path=url.slice(root.length).split('?')[0]
  if(!path.startsWith('assets/')&&path!=='contact.js')return
- event.respondWith(load(event.clientId,path).catch(()=>new Response('Locked',{status:403})))
+ event.respondWith(load(event.clientId,path).catch(()=>new Response('Locked',{status:403,headers:{'Cache-Control':'no-store'}})))
 })
 async function load(id,path){
- const client=await clients.get(id)
+ // WebKit can briefly lose sight of a window during navigation.
+ if(!id)throw Error()
+ let client
+ for(const delay of [0,60,180,450,950]){
+  if(delay)await new Promise(done=>setTimeout(done,delay))
+  client=await clients.get(id).catch(()=>null)
+  if(!client)client=(await clients.matchAll({type:'window'})).find(win=>win.id===id)
+  if(client)break
+ }
  if(!client)throw Error()
  const c=new MessageChannel()
  const info=await new Promise((resolve,reject)=>{
-  const timer=setTimeout(reject,5000)
+  const timer=setTimeout(reject,12000)
   c.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data);c.port1.close()}
   client.postMessage('portfolio-key',[c.port2])
  })
