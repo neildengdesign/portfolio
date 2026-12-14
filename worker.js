@@ -1,0 +1,28 @@
+const root=self.registration.scope
+self.addEventListener('install',()=>self.skipWaiting())
+self.addEventListener('activate',e=>e.waitUntil(clients.claim()))
+const mime={js:'text/javascript',mjs:'text/javascript',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff',json:'application/json',gif:'image/gif'}
+self.addEventListener('fetch',event=>{
+ const url=event.request.url
+ if(!url.startsWith(root)||event.request.mode==='navigate')return
+ const path=url.slice(root.length).split('?')[0]
+ if(!path.startsWith('assets/')&&path!=='contact.js')return
+ event.respondWith(load(event.clientId,path).catch(()=>new Response('Locked',{status:403})))
+})
+async function load(id,path){
+ const client=await clients.get(id)
+ if(!client)throw Error()
+ const c=new MessageChannel()
+ const info=await new Promise((resolve,reject)=>{
+  const timer=setTimeout(reject,5000)
+  c.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data);c.port1.close()}
+  client.postMessage('portfolio-key',[c.port2])
+ })
+ const data=new TextEncoder().encode(path)
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+ const res=await fetch(root+'vault/'+info.version+'-'+hash+'.bin')
+ if(!res.ok)throw Error()
+ const bytes=new Uint8Array(await res.arrayBuffer())
+ const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:data},info.key,bytes.slice(12))
+ return new Response(body,{headers:{'Content-Type':mime[path.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'}})
+}
