@@ -31,6 +31,24 @@ async function unlock(saved){
  navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(()=>no(Error('Please refresh this page.')),8000)})
  sessionStorage.setItem(slot,raw)
  document.open()
+ // Resolve Home before Framer installs its client-side router.
+ const homeURL = new URL(scope)
+ function openHome(e) {
+  const link = e.target.closest?.('a[href]')
+  if (!link || e.button !== 0 || link.hasAttribute('download')) return
+  const u = new URL(link.href, document.baseURI)
+  if (u.origin !== homeURL.origin) return
+  if (![scope,scope+'index.html',scope+'work',scope+'work/'].includes(u.origin+u.pathname) &&
+      !/^home$/i.test(link.textContent.trim())) return
+  if (u.hash && location.pathname === homeURL.pathname) return
+  e.stopImmediatePropagation()
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === '_blank') return
+  e.preventDefault()
+  location.assign(scope+'?portfolio=5'+u.hash)
+ }
+ window.addEventListener('click',openHome,true)
+ if (location.search === '?portfolio=5') history.replaceState(history.state,'',location.pathname+location.hash)
+
  navigator.serviceWorker.addEventListener('message',e=>{
  if(e.data==='portfolio-key'&&e.source===navigator.serviceWorker.controller&&e.ports[0])e.ports[0].postMessage({key,version:config.version})
  })
@@ -71,8 +89,22 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js?v=home2"
+ navigation.src=scope+"navigation.js?v=home3"
  document.head.append(navigation)
+ if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
+  const projects=document.createElement('script')
+  projects.src=scope+'projects.js?v=5'
+  projects.loadIndex=async()=>{
+   const res=await fetch(scope+'?portfolio=5',{cache:'no-cache'})
+   if(!res.ok)throw Error('Index unavailable')
+   const payload=(await res.text()).match(/"payload":"([^"]+)"/)[1]
+   const bytes=unpack(payload)
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:enc.encode('index.html')},key,bytes.slice(12))
+   return new TextDecoder().decode(plain)
+  }
+  document.head.append(projects)
+ }
+
  try{window.ndMetrics?.(true,!saved)}catch{}
  }catch(e){
  try{sessionStorage.removeItem(slot)}catch{}
