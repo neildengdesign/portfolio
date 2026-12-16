@@ -93,7 +93,7 @@ async function unlock(saved){
  document.head.append(navigation)
  if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
   const projects=document.createElement('script')
-  projects.src=scope+'projects.js?v=5'
+  projects.src=scope+'projects.js?v=6'
   projects.loadIndex=async()=>{
    const res=await fetch(scope+'?portfolio=5',{cache:'no-cache'})
    if(!res.ok)throw Error('Index unavailable')

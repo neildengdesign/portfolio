@@ -1,6 +1,6 @@
 # Neil Deng · Product design portfolio
 
-[Visit the portfolio](https://neil-deng.com/) · [Furday case study](https://neil-deng.com/furday/) · [View Furday on the App Store](https://apps.apple.com/au/app/furday-pet-life-friends/id6836201887)
+[Visit the portfolio](https://neil-deng.com/) · [Furday: Pet Life & Friends](https://neil-deng.com/furday/) · [View Furday on the App Store](https://apps.apple.com/au/app/furday-pet-life-friends/id6836201887)
 
 This repository contains the static deployment for GitHub Pages. Portfolio pages and media are encrypted. The public App Store listing opens independently.
 

@@ -74,7 +74,7 @@
   }
   if(!isFur){
    const photo=html.slice(html.lastIndexOf('fdcard')).match(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g)?.at(-1)
-   items.unshift(['furday','Furday',photo,'linear-gradient(120deg,#fff5cd,#ffe998)'])
+   items.unshift(['furday','Furday: Pet Life & Friends',photo,'linear-gradient(120deg,#fff5cd,#ffe998)'])
   }
   function mount(host){
    const block=document.createElement('div')

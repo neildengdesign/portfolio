@@ -84,7 +84,9 @@ async function unlock(saved){
    }
   }finally{recovering.delete(img)}
  },true)
- document.write(html)
+ document.write(html
+  .replace('<strong>Furday</strong>', '<strong>Furday: <span style=white-space:nowrap>Pet Life</span> &amp; Friends</strong>')
+  .replace('</head>', '<style>#fdcard strong{font-size:clamp(32px,3.55vw,56px);text-wrap:balance}@media(max-width:809px){#fdcard strong{font-size:clamp(30px,8.6vw,42px)}}</style></head>'))
  document.close()
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)

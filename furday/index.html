@@ -84,7 +84,10 @@ async function unlock(saved){
    }
   }finally{recovering.delete(img)}
  },true)
- document.write(html.replace('everyday photos into a diary', 'everyday moments into a diary'))
+ document.write(html.replace('everyday photos into a diary', 'everyday moments into a diary')
+  .replace('<h1>Furday</h1>', '<h1>Furday: <span style=white-space:nowrap>Pet Life</span> &amp; Friends</h1>')
+  .replace('<title>Furday ·', '<title>Furday: Pet Life &amp; Friends ·')
+  .replace('</style>', '.fd h1{font-size:clamp(40px,4.6vw,72px);text-wrap:balance}@media(max-width:809px){.fd h1{font-size:clamp(32px,9vw,48px)}}</style>'))
  document.close()
  const video=document.querySelector('video')
  new IntersectionObserver(async ([entry],observer)=>{
