@@ -1,65 +1,70 @@
-// Let Framer handle normal taps. If its modules have not started, provide native links.
-(()=>{
- const selector='header nav [data-framer-name="Icon"]'
- const mobile=matchMedia('(max-width:809.98px)')
- let panel,timer,cv=document.currentScript.dataset.resume,lastTouch=-1000
+// Shared header for every unlocked portfolio page.
+;(() => {
+ const script=document.currentScript
+ const root=new URL('.',script.src)
+ const path=location.pathname.slice(root.pathname.length).replace(/(index\.html)?$/,'').replace(/\/$/,'')
+ const old=document.querySelector('header')
+ const resume=script.dataset.resume||old?.querySelector('a[href^="https://drive.google.com/"]')?.href
+ const logo=new URL('assets/512-JW5ppzhYYYBq6OD0XJ1153ZZtg.png',root).href
+ const header=document.createElement('header')
+ header.id='nd-header'
+ header.innerHTML=`<div class="nd-row"><a aria-label="Home" class="nd-brand"><img width="40" height="35" alt=""></a>
+ <button type="button" aria-label="Menu" aria-expanded="false" aria-controls="nd-menu"></button><nav id="nd-menu" aria-label="Main"></nav></div>`
+ const brand=header.querySelector('a'),menu=header.querySelector('nav'),button=header.querySelector('button')
+ brand.href=root.href
+ brand.firstChild.src=logo
+ for(const [name,href] of [['Home',''],['About','about/'],['Resume',resume],['Contact me','contact/']]){
+  if(href==null)continue
+  const a=document.createElement('a')
+  a.textContent=name
+  a.href=new URL(href,root).href
+  if(name==='Resume'){a.target='_blank';a.rel='noopener'}
+  else if(href.replace(/\/$/,'')===path)a.setAttribute('aria-current','page')
+  menu.append(a)
+ }
+ if(!resume && script.resumeReady)script.resumeReady.then(url=>{
+  if(!url)return
+  const link=document.createElement('a')
+  link.href=url;link.textContent='Resume';link.target='_blank';link.rel='noopener'
+  menu.lastChild.before(link)
+ })
  const style=document.createElement('style')
- style.textContent='@media(max-width:809.98px){'+selector+'{cursor:pointer;touch-action:manipulation;pointer-events:auto}'+selector+'::after{content:"";position:absolute;inset:0}header nav a{touch-action:manipulation}}'
+ style.textContent=`
+ body header:not(#nd-header){display:none!important}
+ #nd-header,#nd-header *{box-sizing:border-box}
+ #nd-header{position:absolute;top:0;left:0;width:100%;height:auto;display:block;background:#0d0d0d;z-index:10000;color:white;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #nd-header .nd-row{margin:auto;display:flex;justify-content:space-between;align-items:center;padding:16px 40px;max-width:1520px}
+ #nd-header .nd-brand,#nd-header img{width:40px;height:35px;display:block;object-fit:contain}
+ #nd-header button{display:none}
+ #nd-menu{display:flex;align-items:center;justify-content:center;gap:24px;position:static;width:auto;background:#0d0d0d;padding:0}
+ #nd-menu a{display:block;color:#c2c2c2;text-decoration:none;font:500 14px/1.2 Inter,sans-serif;letter-spacing:-.01em;transition:color .2s,background .2s;touch-action:manipulation}
+ #nd-menu a:last-child{border-radius:30px;background:#262626;padding:12px 20px}
+ #nd-menu a:hover,#nd-menu a[aria-current]{color:#fff}
+ #nd-menu a:last-child:hover{background:#373737}
+ body.nd-furday{padding-top:73px}
+ @media(max-width:809.98px){
+ body.nd-furday{padding-top:60px}
+ #nd-header{position:fixed}
+ #nd-header .nd-row{height:60px;padding:8px 10px 8px 18px}
+ #nd-header button{display:grid;place-content:center;gap:8px;appearance:none;width:44px;height:44px;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation}
+ #nd-header button:before,#nd-header button:after{content:"";width:20px;height:1px;background:#c2c2c2;transition:transform .22s}
+ #nd-header button[aria-expanded=true]:before{transform:translateY(4.5px) rotate(45deg)}
+ #nd-header button[aria-expanded=true]:after{transform:translateY(-4.5px) rotate(-45deg)}
+ #nd-menu{display:none;position:absolute;top:60px;left:0;width:100%;padding:7px 0 32px;gap:1px;flex-direction:column;max-height:calc(100dvh - 60px);overflow:auto;justify-content:flex-start}
+ #nd-menu a:not(:last-child){padding:16px 24px}
+ #nd-menu a:last-child{margin-top:16px}
+ #nd-header button[aria-expanded=true]+nav{display:flex}
+ }`
+ const toggle=open=>button.setAttribute('aria-expanded',String(open))
+ button.onclick=()=>toggle(button.getAttribute('aria-expanded')!=='true')
+ document.addEventListener('click',e=>{if(!button.contains(e.target))toggle(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'){toggle(false);button.focus()}})
+ window.addEventListener('pageshow',()=>toggle(false))
+ matchMedia('(max-width:809.98px)').addEventListener('change',()=>toggle(false))
+ if(path==='furday')document.body.classList.add('nd-furday')
  document.head.append(style)
- function close(){clearTimeout(timer);panel?.remove();panel=null}
- function recover(){
-  const button=[...document.querySelectorAll(selector)].find(el=>el.offsetWidth)
-  if(!mobile.matches||!button||panel)return
-  const nav=button.closest('nav')
-  if([...nav.querySelectorAll('a')].some(a=>a.offsetWidth&&a.textContent.trim()))return
-  const box=button.getBoundingClientRect()
-  panel=document.createElement('nav')
-  panel.setAttribute('aria-label','Mobile navigation')
-  panel.style.cssText='position:fixed;z-index:2147483645;inset:0 0 auto;background:#0d0d0d;display:flex;flex-direction:column;align-items:center;gap:9px;padding:73px 0 22px;max-height:100dvh;overflow:auto;box-sizing:border-box'
-  const logo=nav.querySelector('a')
-  if(logo){
-   const l=logo.cloneNode(true),r=logo.getBoundingClientRect()
-   l.style.cssText='position:absolute;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px'
-   l.setAttribute('aria-label','Home')
-   panel.append(l)
-  }
-  const x=document.createElement('button')
-  x.setAttribute('aria-label','Close menu')
-  x.style.cssText='position:absolute;left:'+box.left+'px;top:'+box.top+'px;width:44px;height:44px;background:none;color:#ccc;border:none;font:24px Arial;cursor:pointer'
-  x.textContent='×'
-  x.onclick=()=>{close();button.focus({preventScroll:true})}
-  panel.append(x)
-  for(const [text,url] of [['Home','./'],['About','./about/'],['Resume',cv],['Contact me','./contact/']]){
-   if(!url)continue
-   const a=document.createElement('a')
-   a.href=new URL(url,document.baseURI).href
-   a.textContent=text
-   a.style.cssText='display:block;text-align:center;font:14px/40px Inter,Arial,sans-serif;color:#ccc;text-decoration:none;min-width:116px;border-radius:24px;touch-action:manipulation;'+(text==='Contact me'?'background:#262626':'')
-   if(text==='Resume'){a.target='_blank';a.rel='noopener'}
-   panel.append(a)
-  }
-  document.body.append(panel)
-  panel.animate?.([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:160})
- }
- function watch(e){
-  if(!mobile.matches)return
-  if(panel){if(!panel.contains(e.target))close();return}
-  const button=e.target.closest?.(selector)
-  if(!button)return
-  if(e.type==='touchend')lastTouch=performance.now()
-  else if(performance.now()-lastTouch<500)return
-  cv=cv||document.querySelector('a[href^="https://drive.google.com/"]')?.href||cv
-  const open=[...button.closest('nav').querySelectorAll('a')].some(a=>a.offsetWidth&&a.textContent.trim())
-  clearTimeout(timer)
-  if(!open)timer=setTimeout(recover,420)
- }
- document.addEventListener('touchend',watch,{capture:true,passive:true})
- document.addEventListener('click',watch,true)
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})
- mobile.addEventListener('change',close)
- window.addEventListener('pagehide',close)
+ document.body.prepend(header)
 })()
-
 // Use the published document for each page. The bundled router only knows
 // the original projects and can otherwise restore an outdated home screen.
 ;(() => {

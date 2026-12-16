@@ -89,12 +89,8 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js?v=home3"
- document.head.append(navigation)
- if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
-  const projects=document.createElement('script')
-  projects.src=scope+'projects.js?v=6'
-  projects.loadIndex=async()=>{
+ navigation.src=scope+"navigation.js?v=shared4"
+ const indexPage=(async()=>{
    const res=await fetch(scope+'?portfolio=5',{cache:'no-cache'})
    if(!res.ok)throw Error('Index unavailable')
    const payload=(await res.text()).match(/"payload":"([^"]+)"/)[1]
@@ -102,6 +98,13 @@ async function unlock(saved){
    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:enc.encode('index.html')},key,bytes.slice(12))
    return new TextDecoder().decode(plain)
   }
+)()
+ navigation.resumeReady=indexPage.then(page=>page.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)?.[1]).catch(()=>null)
+ document.head.append(navigation)
+ if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
+  const projects=document.createElement('script')
+  projects.src=scope+'projects.js?v=6'
+  projects.loadIndex=()=>indexPage
   document.head.append(projects)
  }
 
