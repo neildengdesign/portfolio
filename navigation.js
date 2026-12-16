@@ -59,3 +59,28 @@
  mobile.addEventListener('change',close)
  window.addEventListener('pagehide',close)
 })()
+
+// Use the published document for each page. The bundled router only knows
+// the original projects and can otherwise restore an outdated home screen.
+;(() => {
+ const root = new URL('.', document.currentScript.src)
+ const pages = new Set(['', 'work', 'about', 'contact', 'health', 'goal', 'sav-2', 'scarlet/copy', 'furday'])
+ function route(url) {
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return
+  const slug = url.pathname.slice(root.pathname.length).replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '')
+  if (pages.has(slug)) return slug === 'work' ? '' : slug
+ }
+ window.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]')
+  if (!link || event.defaultPrevented || event.button !== 0 || link.hasAttribute('download')) return
+  const target = new URL(link.href, document.baseURI)
+  const slug = route(target)
+  if (slug === undefined) return
+  if (target.hash && route(location) === slug) return
+  event.stopImmediatePropagation()
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || (link.target && link.target !== '_self')) return
+  event.preventDefault()
+  target.pathname = root.pathname + (slug ? slug + '/' : '')
+  location.assign(target.href)
+ }, true)
+})()

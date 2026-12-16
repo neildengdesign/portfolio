@@ -66,7 +66,7 @@ async function unlock(saved){
    }
   }finally{recovering.delete(img)}
  },true)
- document.write(html)
+ document.write(html.replace('everyday photos into a diary', 'everyday moments into a diary'))
  document.close()
  const video=document.querySelector('video')
  new IntersectionObserver(async ([entry],observer)=>{
@@ -83,7 +83,7 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js"
+ navigation.src=scope+"navigation.js?v=home2"
  document.head.append(navigation)
  try{window.ndMetrics?.(true,!saved)}catch{}
  }catch(e){

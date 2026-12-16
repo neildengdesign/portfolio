@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Neil Deng · Private portfolio</title>
+<!doctype html><html lang="en"><script>location.replace(new URL("../",location.href).href+location.search+location.hash)</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Neil Deng · Private portfolio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fafafa;background:radial-gradient(ellipse 65% 75% at 52% 34%,#35374988,transparent 84%),linear-gradient(132deg,#202025,#1c1c21 57%,#22232c);font:16px "Helvetica Neue",Arial,sans-serif;display:grid;min-height:100vh;min-height:100dvh;place-items:center;padding:110px 20px 78px}
 header,nav,form,nav a{display:flex;align-items:center}header{position:absolute;top:clamp(18px,3.2vh,42px);left:8.3%;right:8.3%;justify-content:space-between;font-size:18px;font-weight:500;letter-spacing:-.045em}nav{gap:12px}nav a{justify-content:center;background:#ffffff13;width:44px;height:44px;border-radius:50%;transition:.2s}nav a:hover{background:#ffffff28;transform:translateY(-2px)}svg{width:19px;height:19px;fill:currentColor}
@@ -71,7 +71,7 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js"
+ navigation.src=scope+"navigation.js?v=home2"
  document.head.append(navigation)
  try{window.ndMetrics?.(true,!saved)}catch{}
  }catch(e){
