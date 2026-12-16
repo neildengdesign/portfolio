@@ -1,7 +1,7 @@
 (()=>{
 const id='G-RZ98K4DWQJ', pref='nd-metrics-v1'
 let enabled=false,loaded=false,locked=true,last='',ui
-const names={'/':'Home','/about':'About','/work':'Work','/contact':'Contact','/scarlet/copy':'Scarlet','/goal':'Goal','/health':'Health','/sav-2':'Sav'}
+const names={'/':'Home','/about':'About','/work':'Work','/contact':'Contact','/scarlet/copy':'Scarlet','/goal':'Goal','/health':'Health','/sav-2':'Sav','/furday':'Furday'}
 function read(){try{return localStorage.getItem(pref)}catch{return null}}
 let choice=read()
 function tag(){(window.dataLayer ||= []).push(arguments)}
