@@ -85,8 +85,10 @@ async function unlock(saved){
   }finally{recovering.delete(img)}
  },true)
  document.write(html
+  .replace('An AI-powered social world for pets and their people.', '<span class=fd-summary><span>An AI-powered social platform built around pets and their own identities.</span></span>')
+  .replace(/<b>View project [^<]*<\/b>/, '<b aria-hidden=true style=visibility:hidden>→</b>')
   .replace('<strong>Furday</strong>', '<strong>Furday: <span style=white-space:nowrap>Pet Life</span> &amp; Friends</strong>')
-  .replace('</head>', '<style>#fdcard strong{font-size:clamp(32px,3.55vw,56px);text-wrap:balance}@media(max-width:809px){#fdcard strong{font-size:clamp(30px,8.6vw,42px)}}</style></head>'))
+  .replace('</head>', '<style>#fdcard .fd-summary{display:block;position:relative}#fdcard .fd-summary:after{content:"An AI-powered social world for pets and their people.";visibility:hidden;display:block}#fdcard .fd-summary span{position:absolute;inset:0 0 auto}#fdcard strong{font-size:clamp(32px,3.55vw,56px);text-wrap:balance}@media(max-width:809px){#fdcard strong{font-size:clamp(30px,8.6vw,42px)}}</style></head>'))
  document.close()
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
