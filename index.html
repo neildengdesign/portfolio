@@ -44,10 +44,10 @@ async function unlock(saved){
   e.stopImmediatePropagation()
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === '_blank') return
   e.preventDefault()
-  location.assign(scope+'?portfolio=5'+u.hash)
+  location.assign(scope+'?portfolio=8'+u.hash)
  }
  window.addEventListener('click',openHome,true)
- if (location.search === '?portfolio=5') history.replaceState(history.state,'',location.pathname+location.hash)
+ if (location.search === '?portfolio=8') history.replaceState(history.state,'',location.pathname+location.hash)
 
  navigator.serviceWorker.addEventListener('message',e=>{
  if(e.data==='portfolio-key'&&e.source===navigator.serviceWorker.controller&&e.ports[0])e.ports[0].postMessage({key,version:config.version})
@@ -93,13 +93,13 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js?v=shared5"
+ navigation.src=scope+"navigation.js?v=cards8"
  document.head.append(navigation)
  if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
   const projects=document.createElement('script')
-  projects.src=scope+'projects.js?v=5'
+  projects.src=scope+'projects.js?v=cards8'
   projects.loadIndex=async()=>{
-   const res=await fetch(scope+'?portfolio=5',{cache:'no-cache'})
+   const res=await fetch(scope+'?portfolio=8',{cache:'no-cache'})
    if(!res.ok)throw Error('Index unavailable')
    const payload=(await res.text()).match(/"payload":"([^"]+)"/)[1]
    const bytes=unpack(payload)

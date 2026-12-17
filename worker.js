@@ -4,7 +4,14 @@ self.addEventListener('activate',e=>e.waitUntil(clients.claim()))
 const mime={js:'text/javascript',mjs:'text/javascript',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff',json:'application/json',gif:'image/gif'}
 self.addEventListener('fetch',event=>{
  const url=event.request.url
- if(!url.startsWith(root)||event.request.mode==='navigate')return
+ if(!url.startsWith(root))return
+ if(event.request.mode==='navigate'){
+  const page=url.slice(root.length).split('?')[0].replace(/index[.]html$/,'').replace(/\/$/,'')
+  if(['','scarlet/copy','goal','health','sav-2','furday'].includes(page)){
+   event.respondWith(fetch(event.request,{cache:'no-cache'}))
+  }
+  return
+ }
  const path=url.slice(root.length).split('?')[0]
  if(!path.startsWith('assets/')&&path!=='contact.js')return
  event.respondWith(load(event.clientId,path).catch(()=>new Response('Locked',{status:403,headers:{'Cache-Control':'no-store'}})))

@@ -73,9 +73,14 @@
    items.push([slug,a.textContent.trim(),new URL(a.querySelector('img').getAttribute('src').replace('assets/','assets/1024-'),root).href,a.querySelector('[data-framer-name="Image"]').style.backgroundColor.match(/rgb\([^)]+\)/)[0]])
   }
   if(!isFur){
-   const photo=html.slice(html.lastIndexOf('fdcard')).match(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g)?.at(-1)
-   const card=script.loadCard?.().catch(()=>photo)
-   items.unshift(['furday','Furday: Pet Life & Friends',card||photo,'linear-gradient(120deg,#fff5cd,#ffe998)'])
+   const card=(async()=>{
+    for(const delay of [0,400,1500]){
+     if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
+     try{return await script.loadCard()}catch{}
+    }
+    return null
+   })()
+   items.unshift(['furday','Furday: Pet Life & Friends',card,'linear-gradient(120deg,#fff5cd,#ffe998)'])
   }
   function mount(host){
    const block=document.createElement('div')
@@ -83,11 +88,11 @@
    block.innerHTML=(isFur?'<h2>View More Work</h2>':'')+'<div class="nd-track" role="region" aria-label="Other projects"></div><div class="nd-controls"><button aria-label="Previous projects">←</button><span></span><button aria-label="More projects">→</button></div>'
    for(const [slug,title,src,color] of items){
     const a=document.createElement('a')
-    a.href=new URL(slug+'/',root);a.draggable=false
+    a.href=new URL(slug+'/?v=cards8',root);a.draggable=false
     a.innerHTML='<span class="nd-art"><img alt="" loading="lazy" draggable="false"></span><span class="nd-label"></span>'
     a.firstChild.style.background=color
     if(slug==='furday')a.firstChild.classList.add('nd-pet')
-    if(slug==='furday')Promise.resolve(src).then(url=>a.querySelector('img').src=url)
+    if(slug==='furday')src.then(url=>{if(url)a.querySelector('img').src=url;else a.firstChild.textContent='Furday'})
     else a.querySelector('img').src=src
     a.lastChild.textContent=title
     block.querySelector('.nd-track').append(a)

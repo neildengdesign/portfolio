@@ -75,6 +75,23 @@
   const slug = url.pathname.slice(root.pathname.length).replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '')
   if (pages.has(slug)) return slug === 'work' ? '' : slug
  }
+ const projects=new Set(['health','goal','sav-2','scarlet/copy','furday'])
+ function stamp(link){
+  if(typeof link.href!=="string")return
+  const url=new URL(link.href,document.baseURI)
+  if(!projects.has(route(url))||url.searchParams.get('v')==='cards8')return
+  url.pathname=root.pathname+route(url)+"/"
+  url.searchParams.set('v','cards8')
+  link.href=url.href
+ }
+ function update(node){
+  if(node.matches?.('a[href]'))stamp(node)
+  node.querySelectorAll?.('a[href]').forEach(stamp)
+ }
+ update(document.body)
+ new MutationObserver(records=>{
+  for(const record of records)record.addedNodes.forEach(update)
+ }).observe(document.body,{childList:true,subtree:true})
  window.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]')
   if (!link || event.defaultPrevented || event.button !== 0 || link.hasAttribute('download')) return
@@ -86,7 +103,7 @@
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || (link.target && link.target !== '_self')) return
   event.preventDefault()
   target.pathname = root.pathname + (slug ? slug + '/' : '')
-  if(slug==='furday')target.searchParams.set('v','info1')
+  if(projects.has(slug))target.searchParams.set('v','cards8')
   location.assign(target.href)
  }, true)
 })()
