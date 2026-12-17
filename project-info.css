@@ -1,0 +1,22 @@
+/* Shared project facts. The order on narrow screens follows the existing portfolio. */
+[data-framer-name="Info"]:has(> [data-framer-name="Category"]){gap:16px}
+.project-info{
+ display:flex;align-items:center;gap:16px;width:100%;flex-direction:row
+}
+.project-info > [data-framer-name="Line"]{
+ flex:1 0 0;height:1px;width:1px;background:#262626
+}
+[data-framer-name="Info"] :is([data-framer-name="Category"],[data-framer-name="Client"],[data-framer-name="Year"]) :is(p,span.info-text){
+ font:400 14px/1.4 Inter,sans-serif;letter-spacing:-.01em;color:#c2c2c2
+}
+.project-info{padding-top:36px}
+.project-info>div:not([data-framer-name="Line"]){display:flex;align-items:center;gap:6px}
+.project-info svg{flex:none}
+@media(max-width:809.98px){
+ .project-info{flex-direction:column;align-items:flex-start;gap:16px}
+ .project-info > [data-framer-name="Line"]{flex:none;width:100%;height:1px}
+ .project-info{padding:40px 0 16px}
+ .project-info>div:nth-child(4){order:1}
+ .project-info>div:nth-child(5){order:0}
+ .project-info>[data-framer-name="Client"]{order:2}
+}

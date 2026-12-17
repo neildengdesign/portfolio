@@ -89,7 +89,7 @@ async function unlock(saved){
  const navigation=document.createElement("script")
  const resume=html.match(/href="(https:\/\/drive\.google\.com\/file\/[^"]+)"/)
  if(resume)navigation.dataset.resume=resume[1]
- navigation.src=scope+"navigation.js?v=shared4"
+ navigation.src=scope+"navigation.js?v=shared5"
  const indexPage=(async()=>{
    const res=await fetch(scope+'?portfolio=5',{cache:'no-cache'})
    if(!res.ok)throw Error('Index unavailable')

@@ -86,6 +86,7 @@
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || (link.target && link.target !== '_self')) return
   event.preventDefault()
   target.pathname = root.pathname + (slug ? slug + '/' : '')
+  if(slug==='furday')target.searchParams.set('v','info1')
   location.assign(target.href)
  }, true)
 })()
