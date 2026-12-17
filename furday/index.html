@@ -89,6 +89,35 @@ async function unlock(saved){
   .replace('<title>Furday ·', '<title>Furday: Pet Life &amp; Friends ·')
   .replace('</style>', '.fd h1{font-size:clamp(40px,4.6vw,72px);text-wrap:balance}@media(max-width:809px){.fd h1{font-size:clamp(32px,9vw,48px)}}</style>'))
  document.close()
+ // Keep the existing encrypted values, ordered by platform, role and status.
+ const meta=document.querySelector('main dl')
+ if(meta){
+  meta.className='project-facts'
+  meta.prepend(meta.children[1])
+  const icons=[
+   '<rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/>',
+   '<path fill-rule="evenodd" d="M7 5V4Q7 1 10 1H14Q17 1 17 4V5H22Q24 5 24 7V10L14 12V11H10V12L0 10V7Q0 5 2 5ZM9 5H15V4Q15 3 14 3H10Q9 3 9 4ZM0 12L10 14V15H14V14L24 12V20Q24 22 22 22H2Q0 22 0 20Z"/>',
+   '<path fill-rule="evenodd" d="M2 5Q2 3 4 3H6V1H8V3H16V1H18V3H20Q22 3 22 5V21Q22 23 20 23H4Q2 23 2 21ZM4 6V8H20V6ZM6 15L10.5 19.5L18 12L16.5 10.5L10.5 16.5L7.5 13.5Z"/>'
+  ]
+  meta.querySelector('dd span')?.remove()
+  meta.querySelectorAll('dd').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="#8bff00">'+icons[i]+'</svg>'))
+  const css=document.createElement('style')
+  css.textContent=`
+   dl.project-facts{display:flex;align-items:center;gap:16px;flex-wrap:nowrap;padding:36px 0 0;margin:0;border:0}
+   .project-facts>div{display:flex;align-items:center;gap:16px;padding:0;border:0}
+   .project-facts>div+div{flex:1 0 auto;padding:0;border:0}
+   .project-facts>div+div:before{content:'';flex:1;height:1px;background:#262626}
+   .project-facts dt{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+   .project-facts dd{display:flex;align-items:center;gap:6px;font:400 14px/1.4 Inter,sans-serif;color:#c2c2c2;letter-spacing:-.01em;margin:0}
+   .project-facts svg{flex:none}
+   @media(max-width:809.98px){
+    dl.project-facts{display:block;padding-top:24px}
+    dl.project-facts>div{width:100%;padding:16px 0}
+    dl.project-facts>div+div{border-top:1px solid #262626}
+    .project-facts>div+div:before{display:none}
+   }`
+  document.head.append(css)
+ }
  const video=document.querySelector('video')
  new IntersectionObserver(async ([entry],observer)=>{
  if(!entry.isIntersecting)return
