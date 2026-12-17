@@ -19,7 +19,7 @@
  .nd-track a:focus-visible{outline:2px solid white;outline-offset:-3px}
  .nd-art{width:100%;aspect-ratio:1.245;display:grid;place-items:center;border-radius:16px;overflow:hidden;position:relative}
  .nd-art img{position:absolute;width:81.5%;height:82%;object-fit:contain;transition:transform .35s;pointer-events:none}
- .nd-art.nd-pet img{top:12%;width:52%;height:auto;border:6px solid white;border-radius:22px;box-shadow:0 12px 36px #75460029}
+ .nd-art.nd-pet img{box-sizing:border-box;top:16%;left:33%;width:34%;height:68%;object-fit:cover;object-position:50% 0%;border:4px solid white;border-bottom:0;border-radius:10% 10% 0 0 / 6% 6% 0 0;box-shadow:0 4px 16px #7546001c}
  .nd-label{display:block;text-align:center;letter-spacing:-.03em;font:500 18px/1.35 Inter,sans-serif;margin-top:12px}
  .nd-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin:24px 0 0}
  .nd-controls button{display:grid;place-items:center;background:#222;color:white;border:1px solid #383838;border-radius:50%;width:42px;height:42px;cursor:pointer;font:22px/1 Inter,sans-serif;padding:0}
@@ -28,7 +28,7 @@
  .nd-home{justify-content:center;gap:28px;margin-top:60px;border-top:1px solid #333;padding:32px 0 80px}
  @media(hover:hover){.nd-track a:hover img{transform:scale(1.045)}.nd-controls button:enabled:hover{background:#444}.nd-track a{cursor:pointer}}
  @media(max-width:1199px){.nd-track a{flex-basis:calc((100% - 24px)/2)}}
- @media(max-width:809px){.nd-host{gap:28px!important}.nd-track{gap:16px}.nd-track a{flex-basis:86%}.nd-label{font-size:16px}.nd-more.nd-detail{margin-top:60px}.nd-detail h2{font-size:26px;margin-bottom:28px}.nd-art.nd-pet img{border-radius:16px;border-width:4px}}
+ @media(max-width:809px){.nd-host{gap:28px!important}.nd-track{gap:16px}.nd-track a{flex-basis:86%}.nd-label{font-size:16px}.nd-more.nd-detail{margin-top:60px}.nd-detail h2{font-size:26px;margin-bottom:28px}.nd-art.nd-pet img{border-width:3px 3px 0}}
  @media(prefers-reduced-motion:reduce){.nd-art img{transition:none}}`
  document.head.append(style)
  function controls(section){
@@ -74,7 +74,8 @@
   }
   if(!isFur){
    const photo=html.slice(html.lastIndexOf('fdcard')).match(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g)?.at(-1)
-   items.unshift(['furday','Furday: Pet Life & Friends',photo,'linear-gradient(120deg,#fff5cd,#ffe998)'])
+   const card=script.loadCard?.().catch(()=>photo)
+   items.unshift(['furday','Furday: Pet Life & Friends',card||photo,'linear-gradient(120deg,#fff5cd,#ffe998)'])
   }
   function mount(host){
    const block=document.createElement('div')
@@ -86,7 +87,8 @@
     a.innerHTML='<span class="nd-art"><img alt="" loading="lazy" draggable="false"></span><span class="nd-label"></span>'
     a.firstChild.style.background=color
     if(slug==='furday')a.firstChild.classList.add('nd-pet')
-    a.querySelector('img').src=src
+    if(slug==='furday')Promise.resolve(src).then(url=>a.querySelector('img').src=url)
+    else a.querySelector('img').src=src
     a.lastChild.textContent=title
     block.querySelector('.nd-track').append(a)
    }

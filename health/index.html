@@ -103,8 +103,15 @@ async function unlock(saved){
  document.head.append(navigation)
  if (['scarlet/copy','sav-2','health','goal','furday'].includes(config.path.split('/index.html')[0])) {
   const projects=document.createElement('script')
-  projects.src=scope+'projects.js?v=6'
+  projects.src=scope+'projects.js?v=coffee7'
   projects.loadIndex=()=>indexPage
+  projects.loadCard=async()=>{
+   const response=await fetch(scope+'vault/coffee7.bin')
+   if(!response.ok)throw Error('Card unavailable')
+   const b=new Uint8Array(await response.arrayBuffer())
+   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode('coffee7')},key,b.slice(12))
+   return URL.createObjectURL(new Blob([data],{type:'image/jpeg'}))
+  }
   document.head.append(projects)
  }
 
